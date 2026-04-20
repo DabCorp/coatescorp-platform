@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0A0A0A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Coates Corp">
+<title>Coates Corp — Agency Intelligence Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;-webkit-font-smoothing:antialiased}
+:root{
+  --y:#F5C400;--yd:#C49D00;--yp:#1C1700;--yl:#FFF8D6;
+  --blk:#0A0A0A;--pan:#141414;--pan2:#1C1C1C;--pan3:#242424;
+  --bdr:#282828;--bdr2:#323232;--bdr3:#3C3C3C;
+  --txt:#EFEFEF;--txt2:#9A9A9A;--txt3:#565656;
+  --grn:#22C55E;--grnp:#0A1F0E;--grnd:#166534;
+  --red:#EF4444;--redp:#1F0A0A;--redd:#991B1B;
+  --blu:#3B82F6;--blup:#0A1020;--blud:#1D4ED8;
+  --pur:#A855F7;--purp:#150A20;--purd:#7E22CE;
+  --orn:#F97316;--ornp:#1F0F05;--ornd:#C2410C;
+  --D:'Barlow Condensed',sans-serif;
+  --B:'Barlow',sans-serif;
+  --st:env(safe-area-inset-top,0px);
+  --sb:env(safe-area-inset-bottom,0px);
+}
+body{font-family:var(--B);background:var(--blk);color:var(--txt)}
+
+/* ── SHELL ── */
+#app{width:100vw;height:100vh;max-width:430px;margin:0 auto;display:flex;flex-direction:column;background:var(--blk);position:relative;overflow:hidden;box-shadow:0 0 100px rgba(0,0,0,.9)}
+
+/* ── STATUS BAR ── */
+.sb-bar{background:var(--blk);padding:calc(var(--st) + 5px) 20px 5px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.sb-time{font-family:var(--D);font-size:14px;font-weight:700;letter-spacing:.05em}
+.sb-r{display:flex;align-items:center;gap:4px;font-size:11px}
+
+/* ── SCREENS ── */
+.screen{display:none;flex-direction:column;flex:1;overflow:hidden}
+.screen.active{display:flex;animation:fu .2s ease both}
+@keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.scrl{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.scrl::-webkit-scrollbar{display:none}
+.pb{padding-bottom:90px}
+
+/* ── TOP BAR ── */
+.tbar{background:var(--blk);border-bottom:1px solid var(--bdr);padding:10px 16px 12px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.logo-wrap{display:flex;align-items:center}
+.logo-box{background:var(--y);padding:4px 8px}
+.logo-c{font-family:var(--D);font-size:19px;font-weight:900;color:var(--blk);letter-spacing:.05em;line-height:1}
+.logo-k{font-family:var(--D);font-size:19px;font-weight:900;color:var(--txt);letter-spacing:.05em;line-height:1;padding:4px 6px 4px 8px}
+.logo-dot{color:var(--y)}
+.hbtns{display:flex;gap:7px}
+.ib{width:32px;height:32px;border:1px solid var(--bdr);background:none;cursor:pointer;color:var(--txt2);display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.ib:active{background:var(--pan2);color:var(--y)}
+
+/* ── CLIENT BAR ── */
+.cbar{background:var(--pan);border-bottom:1px solid var(--bdr);padding:9px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.c-lbl{font-size:9px;color:var(--txt3);letter-spacing:.14em;text-transform:uppercase;font-weight:700;margin-bottom:2px}
+.c-nm{font-family:var(--D);font-size:21px;font-weight:900;color:var(--txt);letter-spacing:.02em;line-height:1}
+.c-ind{font-size:11px;color:var(--txt3);margin-top:1px}
+.period-btn{background:var(--pan2);border:1px solid var(--bdr2);padding:6px 11px;cursor:pointer;font-family:var(--D);font-size:13px;font-weight:700;color:var(--txt2);letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:4px}
+.period-btn:active{border-color:var(--y);color:var(--y)}
+
+/* ── MODULE TABS (inner nav) ── */
+.mod-tabs{background:var(--pan);border-bottom:1px solid var(--bdr);display:flex;overflow-x:auto;flex-shrink:0}
+.mod-tabs::-webkit-scrollbar{display:none}
+.mod-tab{flex-shrink:0;padding:9px 14px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;border:none;background:none;font-family:var(--B);border-bottom:2px solid transparent;transition:all .15s}
+.mod-tab.on{border-bottom-color:var(--y)}
+.mod-tab-ico{font-size:16px;line-height:1}
+.mod-tab-lbl{font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.mod-tab.on .mod-tab-lbl{color:var(--y)}
+.mod-tab.off .mod-tab-lbl{color:var(--txt3)}
+
+/* ── MODULE PANELS ── */
+.mod-panel{display:none;flex-direction:column;flex:1;overflow:hidden}
+.mod-panel.active{display:flex;animation:fu .2s ease both}
+
+/* ── SECTION HEADS ── */
+.sh{padding:14px 16px 9px;display:flex;align-items:baseline;justify-content:space-between}
+.st{font-family:var(--D);font-size:14px;font-weight:900;color:var(--txt);letter-spacing:.1em;text-transform:uppercase}
+.ss{font-size:11px;color:var(--txt3)}
+.sh-action{font-size:11px;color:var(--y);font-weight:600;cursor:pointer;background:none;border:none;font-family:var(--B)}
+
+/* ── HEALTH HERO ── */
+.hh{background:var(--pan);border-bottom:1px solid var(--bdr);padding:16px;display:flex;align-items:center;gap:16px}
+.ring-wrap{position:relative;flex-shrink:0}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-n{font-family:var(--D);font-size:30px;font-weight:900;color:var(--y);line-height:1;letter-spacing:-1px}
+.ring-l{font-size:9px;color:var(--txt3);letter-spacing:.1em;text-transform:uppercase;margin-top:1px}
+.hh-r{flex:1}
+.hh-title{font-family:var(--D);font-size:21px;font-weight:900;color:var(--txt);line-height:1.1;margin-bottom:5px;letter-spacing:.01em}
+.hh-txt{font-size:13px;color:var(--txt2);line-height:1.5;margin-bottom:8px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.badge.y{background:var(--yp);border:1px solid var(--yd);color:var(--y)}
+.badge.g{background:var(--grnp);border:1px solid var(--grnd);color:var(--grn)}
+.badge.r{background:var(--redp);border:1px solid var(--redd);color:var(--red)}
+.badge.b{background:var(--blup);border:1px solid var(--blud);color:var(--blu)}
+
+/* ── OUTCOME GRID ── */
+.og{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px;margin-bottom:13px}
+.oc{background:var(--pan);border:1px solid var(--bdr);padding:12px}
+.ov{font-family:var(--D);font-size:26px;font-weight:900;line-height:1;letter-spacing:-.5px}
+.ov.y{color:var(--y)}.ov.g{color:var(--grn)}.ov.w{color:var(--txt)}
+.ol{font-size:11px;color:var(--txt3);margin-top:4px;line-height:1.3}
+.oc-ch{margin-top:6px;font-size:11px;font-weight:600;display:flex;align-items:center;gap:2px}
+.oc-ch.u{color:var(--grn)}.oc-ch.d{color:var(--red)}.oc-ch.n{color:var(--txt3)}
+
+/* ── TRANSLATION CARDS ── */
+.tc{margin:0 16px 10px;background:var(--pan);border:1px solid var(--bdr);overflow:hidden;cursor:pointer;transition:border-color .15s}
+.tc:active{border-color:var(--y)}
+.tc-head{background:var(--pan2);padding:8px 13px;display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--bdr)}
+.tc-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.tc-plat{font-family:var(--D);font-size:11px;font-weight:800;color:var(--txt3);letter-spacing:.1em;text-transform:uppercase}
+.tc-body{padding:12px}
+.jl{font-size:11px;color:var(--txt3);line-height:1.4;margin-bottom:8px;padding-left:8px;border-left:2px solid var(--bdr2);font-style:italic}
+.tr-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}
+.tr-arr{width:18px;height:18px;background:var(--y);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.tr-txt{font-size:13px;color:var(--txt);line-height:1.55}
+.tr-txt strong{color:var(--y);font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{background:var(--blk);border:1px solid var(--bdr2);padding:4px 9px}
+.chip-v{font-family:var(--D);font-size:14px;font-weight:800;color:var(--txt);line-height:1}
+.chip-l{font-size:9px;color:var(--txt3);text-transform:uppercase;letter-spacing:.08em;margin-top:1px}
+.chip.u .chip-v{color:var(--grn)}.chip.d .chip-v{color:var(--red)}.chip.y .chip-v{color:var(--y)}
+
+/* ── BENCHMARK ── */
+.bench-box{margin:0 16px 13px;background:var(--pan);border:1px solid var(--bdr);padding:12px}
+.bench-title{font-family:var(--D);font-size:12px;font-weight:900;color:var(--txt);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.bench-row{margin-bottom:10px}
+.bench-row:last-child{margin-bottom:0}
+.bench-rh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.bench-nm{font-size:12px;color:var(--txt2);font-weight:500}
+.bench-vs{font-size:11px;color:var(--txt3)}
+.bench-vs strong{color:var(--y);font-family:var(--D);font-size:13px;font-weight:800}
+.bench-track{height:4px;background:var(--bdr);position:relative}
+.bench-fill{height:100%;background:var(--y);transition:width 1.3s cubic-bezier(.4,0,.2,1)}
+.bench-fill.r{background:var(--red)}
+.bench-mark{position:absolute;top:-3px;width:2px;height:10px;background:var(--txt3)}
+.bench-tag{font-size:9px;color:var(--txt3);margin-top:3px;letter-spacing:.04em}
+.bench-tag.a{color:var(--grn)}.bench-tag.b{color:var(--red)}
+
+/* ── CHANNEL LIST ── */
+.ch-list{padding:0 16px;margin-bottom:13px}
+.ch-item{background:var(--pan);border:1px solid var(--bdr);padding:10px 12px;margin-bottom:7px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:border-color .15s}
+.ch-item:active{border-color:var(--y)}
+.ch-ico{width:32px;height:32px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px;background:var(--pan2);border:1px solid var(--bdr2)}
+.ch-inf{flex:1;min-width:0}
+.ch-nm{font-family:var(--D);font-size:14px;font-weight:800;color:var(--txt);letter-spacing:.02em}
+.ch-st{font-size:11px;color:var(--txt3);margin-top:1px}
+.ch-bar{height:2px;background:var(--bdr);margin-top:5px}
+.ch-barf{height:100%;background:var(--y)}
+.ch-r{text-align:right;flex-shrink:0}
+.ch-leads{font-family:var(--D);font-size:18px;font-weight:900;color:var(--y)}
+.ch-lbl{font-size:9px;color:var(--txt3);text-transform:uppercase;letter-spacing:.07em}
+
+/* ── ACTIVITY FEED ── */
+.act-feed{padding:0 16px;margin-bottom:13px}
+.act-item{display:flex;gap:8px;padding:9px 0;border-bottom:1px solid var(--bdr)}
+.act-item:last-child{border-bottom:none}
+.act-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.act-txt{font-size:13px;color:var(--txt2);line-height:1.45;flex:1}
+.act-txt strong{color:var(--txt);font-weight:600}
+.act-time{font-size:11px;color:var(--txt3);white-space:nowrap;padding-top:1px}
+
+/* ── SHARE STRIP ── */
+.share-strip{margin:0 16px 14px;background:var(--y);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:background .15s}
+.share-strip:active{background:var(--yd)}
+.share-t{font-family:var(--D);font-size:15px;font-weight:900;color:var(--blk);letter-spacing:.04em}
+.share-s{font-size:11px;color:rgba(0,0,0,.5);margin-top:1px}
+.share-ico{width:32px;height:32px;background:var(--blk);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* ═══════════ GAP 1 — APPROVALS ═══════════ */
+.appr-card{margin:0 16px 10px;background:var(--pan);border:1px solid var(--bdr);overflow:hidden;cursor:pointer;transition:border-color .15s}
+.appr-card:active{border-color:var(--y)}
+.appr-head{padding:10px 13px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bdr)}
+.appr-title{font-family:var(--D);font-size:15px;font-weight:800;color:var(--txt);letter-spacing:.02em}
+.status-pill{padding:3px 9px;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.status-pill.pending{background:var(--yp);border:1px solid var(--yd);color:var(--y)}
+.status-pill.approved{background:var(--grnp);border:1px solid var(--grnd);color:var(--grn)}
+.status-pill.revision{background:var(--redp);border:1px solid var(--redd);color:var(--red)}
+.status-pill.review{background:var(--blup);border:1px solid var(--blud);color:var(--blu)}
+.appr-body{padding:12px 13px}
+.appr-preview{
+  height:90px;background:var(--pan2);border:1px solid var(--bdr2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:36px;margin-bottom:10px;position:relative;overflow:hidden;
+}
+.appr-preview-label{position:absolute;bottom:6px;left:8px;font-size:9px;color:var(--txt3);letter-spacing:.07em;text-transform:uppercase;font-weight:600}
+.appr-meta{display:flex;gap:14px;margin-bottom:10px}
+.appr-meta-item{display:flex;flex-direction:column;gap:1px}
+.appr-meta-label{font-size:9px;color:var(--txt3);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.appr-meta-val{font-size:13px;color:var(--txt);font-weight:500}
+.appr-comment{background:var(--blk);border:1px solid var(--bdr2);padding:8px 10px;font-size:12px;color:var(--txt2);line-height:1.4;margin-bottom:10px}
+.appr-comment strong{color:var(--y)}
+.appr-btns{display:flex;gap:8px}
+.btn-approve{flex:1;background:var(--grn);color:var(--blk);border:none;padding:9px;font-family:var(--D);font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.btn-approve:active{background:var(--grnd)}
+.btn-revise{flex:1;background:var(--pan2);color:var(--txt2);border:1px solid var(--bdr2);padding:9px;font-family:var(--D);font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.btn-revise:active{background:var(--pan3);color:var(--txt)}
+.appr-timeline{padding:10px 13px 12px;border-top:1px solid var(--bdr)}
+.timeline-item{display:flex;gap:8px;padding:4px 0;font-size:12px;color:var(--txt3)}
+.timeline-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.timeline-txt{flex:1}
+.timeline-txt span{color:var(--txt2)}
+
+/* ═══════════ GAP 2 — SOCIAL PROOF ═══════════ */
+.proof-hero{margin:0 16px 13px;background:var(--pan);border:1px solid var(--bdr);padding:14px}
+.proof-score-row{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.proof-score{font-family:var(--D);font-size:52px;font-weight:900;color:var(--y);line-height:1;letter-spacing:-2px}
+.proof-stars{font-size:20px;letter-spacing:2px;margin-bottom:3px}
+.proof-count{font-size:12px;color:var(--txt3)}
+.proof-breakdown{flex:1}
+.proof-bar-row{display:flex;align-items:center;gap:7px;margin-bottom:4px}
+.proof-bar-label{font-size:11px;color:var(--txt3);width:14px;text-align:right;flex-shrink:0}
+.proof-bar-track{flex:1;height:5px;background:var(--bdr);position:relative}
+.proof-bar-fill{height:100%;background:var(--y)}
+.proof-bar-n{font-family:var(--D);font-size:11px;font-weight:700;color:var(--txt3);width:18px}
+
+.testimonial-card{margin:0 16px 10px;background:var(--pan);border:1px solid var(--bdr);padding:13px;cursor:pointer;transition:border-color .15s}
+.testimonial-card:active{border-color:var(--y)}
+.test-head{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.test-av{width:36px;height:36px;border-radius:50%;background:var(--y);display:flex;align-items:center;justify-content:center;font-family:var(--D);font-size:14px;font-weight:900;color:var(--blk);flex-shrink:0}
+.test-name{font-size:14px;font-weight:600;color:var(--txt)}
+.test-sub{font-size:11px;color:var(--txt3)}
+.test-stars{font-size:13px;letter-spacing:1px;margin-left:auto}
+.test-quote{font-size:13px;color:var(--txt2);line-height:1.55;margin-bottom:10px;font-style:italic}
+.test-source{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.test-source-dot{width:5px;height:5px;border-radius:50%}
+.test-source-txt{font-size:10px;color:var(--txt3);letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.test-actions{display:flex;gap:7px}
+.test-btn{flex:1;background:var(--pan2);border:1px solid var(--bdr2);padding:7px;font-family:var(--D);font-size:11px;font-weight:800;color:var(--txt2);letter-spacing:.07em;text-transform:uppercase;cursor:pointer;text-align:center}
+.test-btn.primary{background:var(--y);color:var(--blk);border-color:var(--y)}
+.test-btn:active{opacity:.75}
+
+.video-request-card{margin:0 16px 10px;background:var(--pur);border:1px solid var(--purd);padding:13px;cursor:pointer}
+.video-request-card:active{opacity:.85}
+.vr-title{font-family:var(--D);font-size:16px;font-weight:900;color:var(--yl);letter-spacing:.03em;margin-bottom:3px}
+.vr-sub{font-size:12px;color:rgba(255,255,255,.55);line-height:1.4;margin-bottom:10px}
+.vr-stats{display:flex;gap:14px}
+.vr-stat-v{font-family:var(--D);font-size:20px;font-weight:900;color:white}
+.vr-stat-l{font-size:10px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.07em}
+
+/* ═══════════ GAP 4 — BRAND GUARDIAN ═══════════ */
+.brand-health-strip{margin:0 16px 13px;background:var(--pan);border:1px solid var(--bdr);padding:13px;display:flex;align-items:center;gap:14px}
+.brand-h-score{font-family:var(--D);font-size:44px;font-weight:900;color:var(--y);line-height:1;letter-spacing:-2px}
+.brand-h-info{flex:1}
+.brand-h-label{font-family:var(--D);font-size:14px;font-weight:900;color:var(--txt);letter-spacing:.04em;margin-bottom:3px}
+.brand-h-sub{font-size:12px;color:var(--txt2);line-height:1.4}
+
+.brand-check-item{margin:0 16px 8px;background:var(--pan);border:1px solid var(--bdr);padding:11px 13px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:border-color .15s}
+.brand-check-item:active{border-color:var(--y)}
+.brand-check-ico{font-size:18px;flex-shrink:0;width:28px;text-align:center}
+.brand-check-info{flex:1}
+.brand-check-nm{font-size:14px;font-weight:500;color:var(--txt)}
+.brand-check-sub{font-size:11px;color:var(--txt3);margin-top:1px}
+.brand-check-status{flex-shrink:0}
+
+.pending-post{margin:0 16px 10px;background:var(--pan);border:1px solid var(--bdr);overflow:hidden;cursor:pointer;transition:border-color .15s}
+.pending-post:active{border-color:var(--y)}
+.pp-head{background:var(--pan2);padding:8px 12px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between}
+.pp-author{font-size:12px;color:var(--txt2);font-weight:500}
+.pp-body{padding:11px 12px}
+.pp-preview{height:72px;background:var(--pan3);border:1px solid var(--bdr2);display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:9px}
+.pp-caption{font-size:12px;color:var(--txt2);line-height:1.45;margin-bottom:9px}
+.pp-issue{display:flex;gap:6px;align-items:flex-start;background:var(--redp);border:1px solid var(--redd);padding:7px 9px;margin-bottom:9px}
+.pp-issue-dot{width:6px;height:6px;border-radius:50%;background:var(--red);flex-shrink:0;margin-top:4px}
+.pp-issue-txt{font-size:11px;color:var(--red);line-height:1.4}
+.pp-btns{display:flex;gap:7px}
+.pp-approve{background:var(--grn);color:var(--blk);border:none;flex:1;padding:8px;font-family:var(--D);font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.pp-reject{background:var(--pan2);color:var(--txt2);border:1px solid var(--bdr2);flex:1;padding:8px;font-family:var(--D);font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+
+.brand-kit-item{margin:0 16px 8px;background:var(--pan);border:1px solid var(--bdr);padding:11px 13px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:border-color .15s}
+.brand-kit-item:active{border-color:var(--y)}
+.bki-swatch{width:32px;height:32px;flex-shrink:0;border:1px solid var(--bdr2)}
+.bki-info{flex:1}
+.bki-name{font-size:13px;font-weight:500;color:var(--txt)}
+.bki-val{font-size:11px;color:var(--txt3);font-family:monospace;margin-top:1px}
+
+/* ═══════════ GAP 5 — CONTENT INTELLIGENCE ═══════════ */
+.intel-hero{margin:0 16px 13px;background:var(--orn);border:1px solid var(--ornd);padding:13px}
+.intel-hero-title{font-family:var(--D);font-size:18px;font-weight:900;color:white;letter-spacing:.03em;margin-bottom:3px}
+.intel-hero-sub{font-size:12px;color:rgba(255,255,255,.6);line-height:1.4}
+.intel-hero-stats{display:flex;gap:16px;margin-top:10px}
+.ihs-v{font-family:var(--D);font-size:22px;font-weight:900;color:white}
+.ihs-l{font-size:10px;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.07em}
+
+.opp-card{margin:0 16px 10px;background:var(--pan);border:1px solid var(--bdr);overflow:hidden;cursor:pointer;transition:border-color .15s}
+.opp-card:active{border-color:var(--y)}
+.opp-card.hot{border-color:var(--ornd)}
+.opp-head{background:var(--pan2);padding:8px 12px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between}
+.opp-label{font-family:var(--D);font-size:11px;font-weight:800;color:var(--txt3);letter-spacing:.1em;text-transform:uppercase}
+.opp-heat{font-size:10px;font-weight:700;padding:2px 7px}
+.opp-heat.hot{background:var(--ornp);border:1px solid var(--ornd);color:var(--orn);letter-spacing:.06em;text-transform:uppercase}
+.opp-heat.warm{background:var(--yp);border:1px solid var(--yd);color:var(--y);letter-spacing:.06em;text-transform:uppercase}
+.opp-body{padding:11px 12px}
+.opp-title{font-family:var(--D);font-size:15px;font-weight:900;color:var(--txt);letter-spacing:.02em;margin-bottom:5px}
+.opp-why{font-size:12px;color:var(--txt2);line-height:1.5;margin-bottom:9px}
+.opp-data{display:flex;gap:12px;margin-bottom:9px;flex-wrap:wrap}
+.opp-data-item{}
+.opp-dv{font-family:var(--D);font-size:15px;font-weight:800;color:var(--y)}
+.opp-dl{font-size:9px;color:var(--txt3);text-transform:uppercase;letter-spacing:.07em}
+.opp-use-btn{width:100%;background:var(--y);color:var(--blk);border:none;padding:9px;font-family:var(--D);font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;text-align:center}
+.opp-use-btn:active{background:var(--yd)}
+
+.competitor-card{margin:0 16px 10px;background:var(--pan);border:1px solid var(--bdr);padding:12px;cursor:pointer;transition:border-color .15s}
+.competitor-card:active{border-color:var(--y)}
+.comp-header{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.comp-av{width:34px;height:34px;background:var(--pan2);border:1px solid var(--bdr2);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.comp-name{font-family:var(--D);font-size:15px;font-weight:800;color:var(--txt);letter-spacing:.02em}
+.comp-handle{font-size:11px;color:var(--txt3);margin-top:1px}
+.comp-threat{margin-left:auto;font-size:10px;font-weight:700;padding:2px 8px;letter-spacing:.06em;text-transform:uppercase}
+.comp-threat.high{background:var(--redp);border:1px solid var(--redd);color:var(--red)}
+.comp-threat.med{background:var(--yp);border:1px solid var(--yd);color:var(--y)}
+.comp-metrics{display:flex;gap:12px;margin-bottom:9px}
+.comp-m-v{font-family:var(--D);font-size:16px;font-weight:800;color:var(--txt)}
+.comp-m-l{font-size:9px;color:var(--txt3);text-transform:uppercase;letter-spacing:.07em}
+.comp-insight{background:var(--blk);border:1px solid var(--bdr2);padding:8px 10px;font-size:12px;color:var(--txt2);line-height:1.4}
+.comp-insight strong{color:var(--y)}
+
+/* ═══════════ CLIENTS SCREEN ═══════════ */
+.client-card{margin:0 16px 9px;background:var(--pan);border:1px solid var(--bdr);padding:12px;display:flex;align-items:center;gap:11px;cursor:pointer;transition:border-color .15s}
+.client-card:active{border-color:var(--y)}
+.client-card.sel{border-color:var(--y);background:var(--yp)}
+.cl-av{width:40px;height:40px;flex-shrink:0;background:var(--y);display:flex;align-items:center;justify-content:center;font-family:var(--D);font-size:16px;font-weight:900;color:var(--blk)}
+.cl-nm{font-family:var(--D);font-size:16px;font-weight:800;color:var(--txt);letter-spacing:.02em}
+.cl-sub{font-size:11px;color:var(--txt3);margin-top:2px}
+.cl-score{font-family:var(--D);font-size:20px;font-weight:900;color:var(--y);text-align:right;margin-left:auto}
+.cl-sl{font-size:9px;color:var(--txt3);text-align:right;letter-spacing:.06em}
+
+/* ═══════════ BOTTOM NAV ═══════════ */
+.bnav{background:var(--pan);border-top:1px solid var(--bdr);display:flex;padding:7px 0;padding-bottom:calc(7px + var(--sb));flex-shrink:0}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;border:none;background:none;font-family:var(--B);padding:4px 2px;transition:all .1s}
+.nb:active{opacity:.6}
+.nb-i{font-size:19px;line-height:1}
+.nb-l{font-size:8px;letter-spacing:.07em;text-transform:uppercase;font-weight:700}
+.nb.on .nb-l{color:var(--y)}.nb.off .nb-l{color:var(--txt3)}
+
+/* ── REPORT CARD ── */
+.rcard{margin:0 16px 10px;background:var(--pan);border:1px solid var(--bdr);padding:12px;cursor:pointer;transition:border-color .15s}
+.rcard:active{border-color:var(--y)}
+.rcard-tag{display:inline-block;background:var(--y);color:var(--blk);font-size:9px;font-weight:800;padding:2px 8px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:7px}
+.rcard-month{font-family:var(--D);font-size:18px;font-weight:900;color:var(--txt);letter-spacing:.03em;margin-bottom:6px}
+.rcard-summary{font-size:13px;color:var(--txt2);line-height:1.5;margin-bottom:9px}
+.rcard-stats{display:flex;gap:14px;margin-bottom:10px}
+.rcard-sv{font-family:var(--D);font-size:19px;font-weight:900;color:var(--y)}
+.rcard-sl{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.06em}
+.rcard-foot{display:flex;align-items:center;justify-content:space-between;padding-top:9px;border-top:1px solid var(--bdr)}
+.rcard-shr{background:var(--y);color:var(--blk);border:none;padding:6px 13px;font-family:var(--D);font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.rcard-shr:active{background:var(--yd)}
+.rcard-date{font-size:11px;color:var(--txt3)}
+
+/* ── TOAST ── */
+#toast{position:absolute;bottom:84px;left:16px;right:16px;background:var(--y);color:var(--blk);padding:10px 14px;font-size:13px;font-weight:700;font-family:var(--D);letter-spacing:.04em;z-index:500;opacity:0;transform:translateY(8px);transition:all .22s cubic-bezier(.4,0,.2,1);pointer-events:none;display:flex;align-items:center;gap:7px}
+#toast.show{opacity:1;transform:translateY(0)}
+
+.a1{animation:fu .3s ease both 0s}
+.a2{animation:fu .3s ease both .05s}
+.a3{animation:fu .3s ease both .1s}
+.a4{animation:fu .3s ease both .15s}
+.a5{animation:fu .3s ease both .2s}
+.a6{animation:fu .3s ease both .25s}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- Status -->
+<div class="sb-bar">
+  <span class="sb-time" id="clk">9:41</span>
+  <div class="sb-r">
+    <svg width="13" height="10" viewBox="0 0 15 11" fill="currentColor"><rect x="0" y="4" width="3" height="7" opacity=".4"/><rect x="4" y="2.5" width="3" height="8.5" opacity=".65"/><rect x="8" y=".5" width="3" height="10.5"/><rect x="12" y="0" width="2.5" height="11"/></svg>
+    🔋
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN: MAIN DASHBOARD (5 modules)
+══════════════════════════════════════ -->
+<div class="screen active" id="s-dash">
+
+  <div class="tbar">
+    <div class="logo-wrap">
+      <div class="logo-box"><span class="logo-c">COATES</span></div>
+      <span class="logo-k">CORP<span class="logo-dot">.</span></span>
+    </div>
+    <div class="hbtns">
+      <button class="ib" onclick="T('🔔 3 items need your attention')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </button>
+      <button class="ib" onclick="setTab('clients')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="cbar">
+    <div>
+      <div class="c-lbl">Active client</div>
+      <div class="c-nm">Aquatap Plumbing</div>
+      <div class="c-ind">Trades &amp; Home Services · April 2026</div>
+    </div>
+    <button class="period-btn" onclick="T('📅 Select reporting period')">
+      Apr '26 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+  </div>
+
+  <!-- MODULE TABS -->
+  <div class="mod-tabs" id="mod-tabs">
+    <button class="mod-tab on" onclick="switchMod('roi',this)">
+      <span class="mod-tab-ico">📊</span>
+      <span class="mod-tab-lbl">ROI</span>
+    </button>
+    <button class="mod-tab off" onclick="switchMod('approvals',this)">
+      <span class="mod-tab-ico">✅</span>
+      <span class="mod-tab-lbl">Approvals</span>
+    </button>
+    <button class="mod-tab off" onclick="switchMod('proof',this)">
+      <span class="mod-tab-ico">⭐</span>
+      <span class="mod-tab-lbl">Social Proof</span>
+    </button>
+    <button class="mod-tab off" onclick="switchMod('brand',this)">
+      <span class="mod-tab-ico">🛡</span>
+      <span class="mod-tab-lbl">Brand</span>
+    </button>
+    <button class="mod-tab off" onclick="switchMod('intel',this)">
+      <span class="mod-tab-ico">🧠</span>
+      <span class="mod-tab-lbl">Intelligence</span>
+    </button>
+  </div>
+
+  <!-- ─── MODULE: ROI ─── -->
+  <div class="mod-panel active" id="mod-roi">
+    <div class="scrl"><div class="pb">
+
+      <div class="hh a1">
+        <div class="ring-wrap">
+          <svg width="84" height="84" viewBox="0 0 84 84">
+            <circle cx="42" cy="42" r="34" fill="none" stroke="#282828" stroke-width="6"/>
+            <circle cx="42" cy="42" r="34" fill="none" stroke="#F5C400" stroke-width="6"
+              stroke-dasharray="214" stroke-dashoffset="50" stroke-linecap="square"/>
+          </svg>
+          <div class="ring-center"><div class="ring-n">77</div><div class="ring-l">/100</div></div>
+        </div>
+        <div class="hh-r">
+          <div class="hh-title">Social Health Score</div>
+          <div class="hh-txt">Strong performance across all channels. Review response rate is the one area flagged for improvement this month.</div>
+          <div class="badge y">▲ Up 6 pts from March</div>
+        </div>
+      </div>
+
+      <div class="sh a2"><div class="st">Business outcomes</div><div class="ss">April 2026</div></div>
+      <div class="og a2">
+        <div class="oc"><div class="ov y">$84.2K</div><div class="ol">Estimated revenue influenced by social</div><div class="oc-ch u">▲ +23% vs March</div></div>
+        <div class="oc"><div class="ov g">47</div><div class="ol">New leads attributed to social content</div><div class="oc-ch u">▲ +11 vs March</div></div>
+        <div class="oc"><div class="ov w">312</div><div class="ol">Website visits driven from social channels</div><div class="oc-ch u">▲ +18% vs March</div></div>
+        <div class="oc"><div class="ov w">$29.40</div><div class="ol">Cost per lead (industry avg: $85)</div><div class="oc-ch u">▲ 65% below avg</div></div>
+      </div>
+
+      <div class="sh a3"><div class="st">What your numbers mean</div></div>
+
+      <div class="tc a3" onclick="T('📊 Full Instagram breakdown')">
+        <div class="tc-head"><div class="tc-dot" style="background:#E1306C"></div><div class="tc-plat">Instagram</div></div>
+        <div class="tc-body">
+          <div class="jl">"Reach: 42,300 · Engagement: 4.8% · Impressions: 91,000"</div>
+          <div class="tr-row">
+            <div class="tr-arr"><svg width="8" height="8" viewBox="0 0 24 24" fill="#000"><path d="M5 3l14 9-14 9V3z"/></svg></div>
+            <div class="tr-txt">Seen by <strong>42,300 people</strong> this month. At your website conversion rate, this generated an estimated <strong>84 enquiry visits</strong> and contributed to <strong>18 confirmed bookings.</strong></div>
+          </div>
+          <div class="chips">
+            <div class="chip y"><div class="chip-v">42.3K</div><div class="chip-l">Reached</div></div>
+            <div class="chip u"><div class="chip-v">18</div><div class="chip-l">Est. bookings</div></div>
+            <div class="chip u"><div class="chip-v">4.8%</div><div class="chip-l">Eng. rate</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tc a3" onclick="T('📊 Full Facebook breakdown')">
+        <div class="tc-head"><div class="tc-dot" style="background:#1877F2"></div><div class="tc-plat">Facebook</div></div>
+        <div class="tc-body">
+          <div class="jl">"Page reach: 18,400 · Link clicks: 847 · Engagement: 2.1%"</div>
+          <div class="tr-row">
+            <div class="tr-arr"><svg width="8" height="8" viewBox="0 0 24 24" fill="#000"><path d="M5 3l14 9-14 9V3z"/></svg></div>
+            <div class="tr-txt">Drove <strong>847 people directly to your website.</strong> Based on your average job size of $420, those visits represent an estimated <strong>$14,800 in pipeline value.</strong></div>
+          </div>
+          <div class="chips">
+            <div class="chip y"><div class="chip-v">847</div><div class="chip-l">Site clicks</div></div>
+            <div class="chip u"><div class="chip-v">$14.8K</div><div class="chip-l">Est. pipeline</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tc a4" onclick="T('📊 Full Google breakdown')">
+        <div class="tc-head"><div class="tc-dot" style="background:#4285F4"></div><div class="tc-plat">Google Business</div></div>
+        <div class="tc-body">
+          <div class="jl">"Profile views: 3,240 · Direction requests: 91 · Call clicks: 204"</div>
+          <div class="tr-row">
+            <div class="tr-arr"><svg width="8" height="8" viewBox="0 0 24 24" fill="#000"><path d="M5 3l14 9-14 9V3z"/></svg></div>
+            <div class="tr-txt"><strong>204 people clicked to call Aquatap directly.</strong> At your 35% close rate, that's approximately <strong>71 converted jobs</strong> and an estimated <strong>$51,400 in revenue</strong> — your #1 channel this month.</div>
+          </div>
+          <div class="chips">
+            <div class="chip u"><div class="chip-v">204</div><div class="chip-l">Call clicks</div></div>
+            <div class="chip u"><div class="chip-v">71</div><div class="chip-l">Est. jobs</div></div>
+            <div class="chip y"><div class="chip-v">$51.4K</div><div class="chip-l">Est. revenue</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sh a4"><div class="st">vs Industry benchmark</div><div class="ss">Trades &amp; Services</div></div>
+      <div class="bench-box a4">
+        <div class="bench-title">How Aquatap compares</div>
+        <div class="bench-row">
+          <div class="bench-rh"><div class="bench-nm">Engagement rate</div><div class="bench-vs">You: <strong>4.8%</strong> · Avg: 2.1%</div></div>
+          <div class="bench-track"><div class="bench-fill" style="width:85%"></div><div class="bench-mark" style="left:37%"></div></div>
+          <div class="bench-tag a">▲ 128% above industry — top 5% of trades businesses</div>
+        </div>
+        <div class="bench-row">
+          <div class="bench-rh"><div class="bench-nm">Cost per lead</div><div class="bench-vs">You: <strong>$29.40</strong> · Avg: $85</div></div>
+          <div class="bench-track"><div class="bench-fill" style="width:35%"></div><div class="bench-mark" style="left:100%"></div></div>
+          <div class="bench-tag a">▲ 65% more efficient than the industry average</div>
+        </div>
+        <div class="bench-row">
+          <div class="bench-rh"><div class="bench-nm">Review response rate</div><div class="bench-vs">You: <strong>61%</strong> · Avg: 78%</div></div>
+          <div class="bench-track"><div class="bench-fill r" style="width:55%"></div><div class="bench-mark" style="left:70%"></div></div>
+          <div class="bench-tag b">▼ Opportunity: responding to all reviews could lift leads ~14%</div>
+        </div>
+      </div>
+
+      <div class="sh a5"><div class="st">Leads by channel</div></div>
+      <div class="ch-list a5">
+        <div class="ch-item" onclick="T('🔍 Google: 27 leads · $51.4K est. revenue')">
+          <div class="ch-ico">🔍</div>
+          <div class="ch-inf"><div class="ch-nm">Google Business</div><div class="ch-st">204 call clicks · 3,240 profile views</div><div class="ch-bar"><div class="ch-barf" style="width:90%"></div></div></div>
+          <div class="ch-r"><div class="ch-leads">27</div><div class="ch-lbl">leads</div></div>
+        </div>
+        <div class="ch-item" onclick="T('📸 Instagram: 13 leads · 42.3K reach')">
+          <div class="ch-ico">📸</div>
+          <div class="ch-inf"><div class="ch-nm">Instagram</div><div class="ch-st">42.3K reach · 4.8% engagement</div><div class="ch-bar"><div class="ch-barf" style="width:55%"></div></div></div>
+          <div class="ch-r"><div class="ch-leads">13</div><div class="ch-lbl">leads</div></div>
+        </div>
+        <div class="ch-item" onclick="T('👥 Facebook: 7 leads · 847 site clicks')">
+          <div class="ch-ico">👥</div>
+          <div class="ch-inf"><div class="ch-nm">Facebook</div><div class="ch-st">18.4K reach · 847 link clicks</div><div class="ch-bar"><div class="ch-barf" style="width:30%"></div></div></div>
+          <div class="ch-r"><div class="ch-leads">7</div><div class="ch-lbl">leads</div></div>
+        </div>
+      </div>
+
+      <div class="sh a5"><div class="st">April wins &amp; alerts</div></div>
+      <div class="act-feed a5">
+        <div class="act-item"><div class="act-dot" style="background:var(--grn)"></div><div class="act-txt">Your <strong>"Blocked drain emergency" reel</strong> reached 8,400 people — best post of the year. Drove 9 direct DM enquiries.</div><div class="act-time">Apr 12</div></div>
+        <div class="act-item"><div class="act-dot" style="background:var(--y)"></div><div class="act-txt"><strong>Google rating improved to 4.8 stars</strong> — 6 new five-star reviews. Each star increase drives ~15% more profile clicks.</div><div class="act-time">Apr 9</div></div>
+        <div class="act-item"><div class="act-dot" style="background:var(--red)"></div><div class="act-txt"><strong>Review response rate at 61%.</strong> Responding within 48 hrs is recommended — we can manage this in your retainer.</div><div class="act-time">Apr 4</div></div>
+      </div>
+
+      <div class="share-strip a6" onclick="T('🔗 Shareable board report link copied!')">
+        <div><div class="share-t">Share this report</div><div class="share-s">One link for your board, partners or accountant</div></div>
+        <div class="share-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></div>
+      </div>
+
+    </div></div>
+  </div>
+
+  <!-- ─── MODULE: APPROVALS (Gap 1) ─── -->
+  <div class="mod-panel" id="mod-approvals">
+    <div class="scrl"><div class="pb">
+
+      <div class="sh a1">
+        <div class="st">Creative approvals</div>
+        <div class="ss">3 pending · 1 approved</div>
+      </div>
+
+      <!-- Pending approval 1 -->
+      <div class="appr-card a1" onclick="T('📋 Opening full approval view...')">
+        <div class="appr-head">
+          <div class="appr-title">Instagram Reel — Winter Promo</div>
+          <div class="status-pill pending">Pending</div>
+        </div>
+        <div class="appr-body">
+          <div class="appr-preview" style="background:linear-gradient(135deg,#1C3A5C,#2D5F8A)">
+            🎥
+            <div class="appr-preview-label">Reel · 30s · Instagram</div>
+          </div>
+          <div class="appr-meta">
+            <div class="appr-meta-item"><div class="appr-meta-label">Platform</div><div class="appr-meta-val">Instagram</div></div>
+            <div class="appr-meta-item"><div class="appr-meta-label">Due</div><div class="appr-meta-val">Apr 22</div></div>
+            <div class="appr-meta-item"><div class="appr-meta-label">Submitted</div><div class="appr-meta-val">Apr 19</div></div>
+          </div>
+          <div class="appr-comment"><strong>Coates Corp:</strong> "Winter hot water promo reel — highlights the $0 call-out offer. Caption included below. Ready for your sign-off."</div>
+          <div class="appr-btns">
+            <button class="btn-approve" onclick="event.stopPropagation();T('✅ Approved! Post scheduled for Apr 22')">Approve</button>
+            <button class="btn-revise" onclick="event.stopPropagation();T('📝 Revision request sent to Coates Corp')">Request changes</button>
+          </div>
+        </div>
+        <div class="appr-timeline">
+          <div class="timeline-item"><div class="timeline-dot" style="background:var(--grn)"></div><div class="timeline-txt"><span>Apr 19 — Submitted by Coates Corp for review</span></div></div>
+          <div class="timeline-item"><div class="timeline-dot" style="background:var(--y)"></div><div class="timeline-txt"><span>Awaiting your approval</span></div></div>
+        </div>
+      </div>
+
+      <!-- Pending 2 -->
+      <div class="appr-card a2" onclick="T('📋 Opening Facebook ad approval...')">
+        <div class="appr-head">
+          <div class="appr-title">Facebook Ad — Blocked Drains</div>
+          <div class="status-pill revision">Revision Needed</div>
+        </div>
+        <div class="appr-body">
+          <div class="appr-preview" style="background:linear-gradient(135deg,#3A1C1C,#7A2D2D)">
+            🚰
+            <div class="appr-preview-label">Ad · Static · Facebook &amp; Instagram</div>
+          </div>
+          <div class="appr-meta">
+            <div class="appr-meta-item"><div class="appr-meta-label">Platform</div><div class="appr-meta-val">Facebook Ads</div></div>
+            <div class="appr-meta-item"><div class="appr-meta-label">Budget</div><div class="appr-meta-val">$350/wk</div></div>
+            <div class="appr-meta-item"><div class="appr-meta-label">Round</div><div class="appr-meta-val">Version 2</div></div>
+          </div>
+          <div class="appr-comment"><strong>Your note:</strong> "Logo needs to be larger and the phone number should be more prominent. Otherwise looks great."</div>
+          <div class="appr-btns">
+            <button class="btn-approve" onclick="event.stopPropagation();T('✅ Version 2 approved — ad launching Monday')">Approve v2</button>
+            <button class="btn-revise" onclick="event.stopPropagation();T('📝 Further revision request sent')">More changes</button>
+          </div>
+        </div>
+        <div class="appr-timeline">
+          <div class="timeline-item"><div class="timeline-dot" style="background:var(--grn)"></div><div class="timeline-txt"><span>Apr 15 — v1 submitted</span></div></div>
+          <div class="timeline-item"><div class="timeline-dot" style="background:var(--red)"></div><div class="timeline-txt"><span>Apr 16 — Revision requested (logo size, phone)</span></div></div>
+          <div class="timeline-item"><div class="timeline-dot" style="background:var(--y)"></div><div class="timeline-txt"><span>Apr 18 — v2 submitted by Coates Corp</span></div></div>
+        </div>
+      </div>
+
+      <!-- Approved -->
+      <div class="appr-card a3" onclick="T('📋 View approved Google ad details')">
+        <div class="appr-head">
+          <div class="appr-title">Google Ad — Hot Water Systems</div>
+          <div class="status-pill approved">Approved</div>
+        </div>
+        <div class="appr-body">
+          <div class="appr-preview" style="background:linear-gradient(135deg,#1A3A1A,#2D5F2D)">
+            🔍
+            <div class="appr-preview-label">Search Ad · Google · Live</div>
+          </div>
+          <div class="appr-meta">
+            <div class="appr-meta-item"><div class="appr-meta-label">Status</div><div class="appr-meta-val" style="color:var(--grn)">Live ✓</div></div>
+            <div class="appr-meta-item"><div class="appr-meta-label">CTR</div><div class="appr-meta-val">6.2%</div></div>
+            <div class="appr-meta-item"><div class="appr-meta-label">Spend</div><div class="appr-meta-val">$1,240</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div></div>
+  </div>
+
+  <!-- ─── MODULE: SOCIAL PROOF (Gap 2) ─── -->
+  <div class="mod-panel" id="mod-proof">
+    <div class="scrl"><div class="pb">
+
+      <div class="sh a1"><div class="st">Social proof hub</div><div class="ss">April 2026</div></div>
+
+      <div class="proof-hero a1">
+        <div class="proof-score-row">
+          <div>
+            <div class="proof-score">4.8</div>
+            <div class="proof-stars">★★★★★</div>
+            <div class="proof-count">from 142 reviews across all platforms</div>
+          </div>
+          <div class="proof-breakdown">
+            <div class="proof-bar-row"><div class="proof-bar-label">5</div><div class="proof-bar-track"><div class="proof-bar-fill" style="width:82%"></div></div><div class="proof-bar-n">116</div></div>
+            <div class="proof-bar-row"><div class="proof-bar-label">4</div><div class="proof-bar-track"><div class="proof-bar-fill" style="width:14%"></div></div><div class="proof-bar-n">20</div></div>
+            <div class="proof-bar-row"><div class="proof-bar-label">3</div><div class="proof-bar-track"><div class="proof-bar-fill" style="width:4%;background:var(--txt3)"></div></div><div class="proof-bar-n">4</div></div>
+            <div class="proof-bar-row"><div class="proof-bar-label">2</div><div class="proof-bar-track"><div class="proof-bar-fill" style="width:1%;background:var(--red)"></div></div><div class="proof-bar-n">1</div></div>
+            <div class="proof-bar-row"><div class="proof-bar-label">1</div><div class="proof-bar-track"><div class="proof-bar-fill" style="width:1%;background:var(--red)"></div></div><div class="proof-bar-n">1</div></div>
+          </div>
+        </div>
+        <div class="badge g" style="margin-bottom:0">▲ +6 reviews this month · Up from 4.6 stars in Jan</div>
+      </div>
+
+      <!-- Video testimonial request -->
+      <div class="video-request-card a2" onclick="T('🎬 Video testimonial request sent to Marcus!')">
+        <div class="vr-title">🎬 New video testimonial request</div>
+        <div class="vr-sub">Marcus Chen left a 5-star Google review 2 days ago. Send him a one-tap request for a 30-second video testimonial — 60% of customers say yes within 24 hours.</div>
+        <div class="vr-stats">
+          <div><div class="vr-stat-v">3</div><div class="vr-stat-l">Video requests ready</div></div>
+          <div><div class="vr-stat-v">60%</div><div class="vr-stat-l">Avg conversion rate</div></div>
+          <div><div class="vr-stat-v">7</div><div class="vr-stat-l">Videos collected</div></div>
+        </div>
+      </div>
+
+      <div class="sh a2"><div class="st">Top testimonials</div><button class="sh-action" onclick="T('📋 Full testimonials library')">View all →</button></div>
+
+      <div class="testimonial-card a3" onclick="T('📋 Full testimonial options — publish, share, embed')">
+        <div class="test-head">
+          <div class="test-av">MC</div>
+          <div><div class="test-name">Marcus Chen</div><div class="test-sub">Footscray · Hot water system</div></div>
+          <div class="test-stars">★★★★★</div>
+        </div>
+        <div class="test-quote">"Aquatap had a plumber at my door within 2 hours of calling. The technician was professional, the price was fair, and they cleaned up after themselves. Couldn't ask for more — absolute legends."</div>
+        <div class="test-source">
+          <div class="test-source-dot" style="background:#4285F4"></div>
+          <div class="test-source-txt">Google Review · Apr 17, 2026</div>
+        </div>
+        <div class="test-actions">
+          <div class="test-btn" onclick="event.stopPropagation();T('📤 Published to website testimonials section!')">Publish to site</div>
+          <div class="test-btn primary" onclick="event.stopPropagation();T('📲 Shared to Instagram Story!')">Share to socials</div>
+        </div>
+      </div>
+
+      <div class="testimonial-card a3" onclick="T('📋 Full testimonial options')">
+        <div class="test-head">
+          <div class="test-av" style="background:var(--blu)">SR</div>
+          <div><div class="test-name">Sarah R.</div><div class="test-sub">Yarraville · Burst pipe emergency</div></div>
+          <div class="test-stars">★★★★★</div>
+        </div>
+        <div class="test-quote">"Called at 11pm on a Sunday. They came out, fixed the burst pipe and didn't charge an arm and a leg for the after-hours call. Family business that actually cares about their customers."</div>
+        <div class="test-source">
+          <div class="test-source-dot" style="background:#E1306C"></div>
+          <div class="test-source-txt">Instagram DM · Apr 14, 2026 · 🎥 Video available</div>
+        </div>
+        <div class="test-actions">
+          <div class="test-btn" onclick="event.stopPropagation();T('📤 Published to website!')">Publish to site</div>
+          <div class="test-btn primary" onclick="event.stopPropagation();T('🎬 Video reel created and queued!')">Create video reel</div>
+        </div>
+      </div>
+
+      <div class="testimonial-card a4" onclick="T('📋 Respond to this review')">
+        <div class="test-head">
+          <div class="test-av" style="background:var(--red)">AN</div>
+          <div><div class="test-name">A. Nguyen</div><div class="test-sub">Sunshine · General plumbing</div></div>
+          <div class="test-stars" style="color:var(--txt3)">★★★☆☆</div>
+        </div>
+        <div class="test-quote">"Work was fine but had to wait 3 days for a non-urgent job. Would be 5 stars if the booking was faster."</div>
+        <div class="test-source">
+          <div class="test-source-dot" style="background:#4285F4"></div>
+          <div class="test-source-txt">Google Review · Apr 10, 2026 · ⚠️ Needs response</div>
+        </div>
+        <div class="test-actions">
+          <div class="test-btn primary" onclick="event.stopPropagation();T('📝 Draft response sent to you for approval')">Draft response</div>
+          <div class="test-btn" onclick="event.stopPropagation();T('📞 Flag for account manager follow-up')">Flag</div>
+        </div>
+      </div>
+
+    </div></div>
+  </div>
+
+  <!-- ─── MODULE: BRAND GUARDIAN (Gap 4) ─── -->
+  <div class="mod-panel" id="mod-brand">
+    <div class="scrl"><div class="pb">
+
+      <div class="sh a1"><div class="st">Brand guardian</div><div class="ss">3 posts pending review</div></div>
+
+      <div class="brand-health-strip a1">
+        <div class="brand-h-score">91%</div>
+        <div class="brand-h-info">
+          <div class="brand-h-label">Brand Consistency Score</div>
+          <div class="brand-h-sub">Posts from your team this month are 91% on-brand. One pending post flagged for logo misuse before it goes live.</div>
+        </div>
+      </div>
+
+      <div class="sh a2"><div class="st">Pending post review</div><div class="ss">From your team</div></div>
+
+      <div class="pending-post a2" onclick="T('📋 Opening full post review...')">
+        <div class="pp-head">
+          <div class="pp-author">📤 Posted by: Jake (Aquatap Admin) · Facebook · Apr 19</div>
+          <div class="status-pill review">Needs review</div>
+        </div>
+        <div class="pp-body">
+          <div class="pp-preview">🔧</div>
+          <div class="pp-caption">"Big shoutout to the Aquatap team for smashing another big week! Check out our new promo on hot water systems — use our old logo in the image below. Call us now!"</div>
+          <div class="pp-issue">
+            <div class="pp-issue-dot"></div>
+            <div class="pp-issue-txt">⚠️ Outdated logo detected — this is version 2019. Approved logo is the 2024 version. Also: "old logo" copy in caption contradicts brand. Post blocked pending your approval.</div>
+          </div>
+          <div class="pp-btns">
+            <button class="pp-approve" onclick="event.stopPropagation();T('✅ Approved with Coates Corp fix applied')">Approve with fix</button>
+            <button class="pp-reject" onclick="event.stopPropagation();T('🚫 Post rejected — Jake notified')">Reject</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sh a3"><div class="st">Brand kit</div><div class="ss">Aquatap Plumbing</div></div>
+
+      <div class="brand-kit-item a3" onclick="T('🎨 Primary brand colour — #1B4F8C')">
+        <div class="bki-swatch" style="background:#1B4F8C"></div>
+        <div class="bki-info"><div class="bki-name">Primary Blue</div><div class="bki-val">#1B4F8C · Pantone 2945</div></div>
+        <div class="badge b">In use</div>
+      </div>
+      <div class="brand-kit-item a3" onclick="T('🎨 Secondary colour — #F5A623')">
+        <div class="bki-swatch" style="background:#F5A623"></div>
+        <div class="bki-info"><div class="bki-name">Secondary Gold</div><div class="bki-val">#F5A623 · Pantone 7549</div></div>
+        <div class="badge b">In use</div>
+      </div>
+      <div class="brand-kit-item a4" onclick="T('📄 View approved logo files')">
+        <div class="bki-swatch" style="background:var(--pan2);display:flex;align-items:center;justify-content:center;font-size:16px">🖼</div>
+        <div class="bki-info"><div class="bki-name">Logo — 2024 version</div><div class="bki-val">PNG · SVG · 3 variants</div></div>
+        <div class="badge g">Approved</div>
+      </div>
+      <div class="brand-kit-item a4" onclick="T('📝 View brand voice & tone guide')">
+        <div class="bki-swatch" style="background:var(--pan2);display:flex;align-items:center;justify-content:center;font-size:16px">📝</div>
+        <div class="bki-info"><div class="bki-name">Tone of voice guide</div><div class="bki-val">Friendly, local, trustworthy</div></div>
+        <div class="badge b">Active</div>
+      </div>
+
+      <div class="sh a5"><div class="st">Brand checks</div></div>
+
+      <div class="brand-check-item a5" onclick="T('✅ Logo usage: all this month\'s posts checked')">
+        <div class="brand-check-ico">🎨</div>
+        <div class="brand-check-info"><div class="brand-check-nm">Logo usage</div><div class="brand-check-sub">11 posts checked this month — 1 flagged</div></div>
+        <div class="badge y">1 issue</div>
+      </div>
+      <div class="brand-check-item a5" onclick="T('✅ Colour usage: all posts on-brand')">
+        <div class="brand-check-ico">🖌</div>
+        <div class="brand-check-info"><div class="brand-check-nm">Colour palette</div><div class="brand-check-sub">All posts within approved palette</div></div>
+        <div class="badge g">All clear</div>
+      </div>
+      <div class="brand-check-item a5" onclick="T('✅ Tone of voice: consistent this month')">
+        <div class="brand-check-ico">💬</div>
+        <div class="brand-check-info"><div class="brand-check-nm">Tone of voice</div><div class="brand-check-sub">AI-checked against brand guidelines</div></div>
+        <div class="badge g">All clear</div>
+      </div>
+      <div class="brand-check-item a6" onclick="T('⚠️ 2 unapproved assets found in team uploads')">
+        <div class="brand-check-ico">🗂</div>
+        <div class="brand-check-info"><div class="brand-check-nm">Asset library</div><div class="brand-check-sub">2 unapproved assets uploaded by team</div></div>
+        <div class="badge r">2 flagged</div>
+      </div>
+
+    </div></div>
+  </div>
+
+  <!-- ─── MODULE: CONTENT INTELLIGENCE (Gap 5) ─── -->
+  <div class="mod-panel" id="mod-intel">
+    <div class="scrl"><div class="pb">
+
+      <div class="intel-hero a1">
+        <div class="intel-hero-title">🧠 This week's content opportunities</div>
+        <div class="intel-hero-sub">Analysed 14 competitors, 6 trending topics, and 3 seasonal moments relevant to Aquatap Plumbing.</div>
+        <div class="intel-hero-stats">
+          <div><div class="ihs-v">5</div><div class="ihs-l">Hot opportunities</div></div>
+          <div><div class="ihs-v">14</div><div class="ihs-l">Competitors tracked</div></div>
+          <div><div class="ihs-v">Apr 22</div><div class="ihs-l">Last updated</div></div>
+        </div>
+      </div>
+
+      <div class="sh a2"><div class="st">Content opportunities</div><div class="ss">Act now</div></div>
+
+      <div class="opp-card hot a2" onclick="T('🔥 Content brief sent to Coates Corp team!')">
+        <div class="opp-head">
+          <div class="opp-label">Seasonal moment</div>
+          <div class="opp-heat hot">🔥 Hot</div>
+        </div>
+        <div class="opp-body">
+          <div class="opp-title">"Is your hot water system ready for winter?" campaign</div>
+          <div class="opp-why">Melbourne winter starts in 6 weeks. Last year this topic generated 340% above-average engagement for plumbing businesses in May–June. Your top 3 competitors haven't posted about it yet — you can own the conversation.</div>
+          <div class="opp-data">
+            <div><div class="opp-dv">340%</div><div class="opp-dl">Avg engagement lift</div></div>
+            <div><div class="opp-dv">6 weeks</div><div class="opp-dl">Until peak season</div></div>
+            <div><div class="opp-dv">0/14</div><div class="opp-dl">Competitors posted</div></div>
+          </div>
+          <button class="opp-use-btn">Use this opportunity →</button>
+        </div>
+      </div>
+
+      <div class="opp-card a3" onclick="T('🔥 Content brief created — Burst pipe prevention')">
+        <div class="opp-head">
+          <div class="opp-label">Trending topic</div>
+          <div class="opp-heat warm">Warm</div>
+        </div>
+        <div class="opp-body">
+          <div class="opp-title">"How to prevent burst pipes" educational reel</div>
+          <div class="opp-why">Google searches for "burst pipe prevention Melbourne" up 68% this week after media coverage of flooding in the eastern suburbs. Educational content performs 3× better than promotional for this search cluster.</div>
+          <div class="opp-data">
+            <div><div class="opp-dv">+68%</div><div class="opp-dl">Search volume surge</div></div>
+            <div><div class="opp-dv">3×</div><div class="opp-dl">Educational vs promo</div></div>
+          </div>
+          <button class="opp-use-btn">Use this opportunity →</button>
+        </div>
+      </div>
+
+      <div class="opp-card a4" onclick="T('📋 Competitor gap brief created')">
+        <div class="opp-head">
+          <div class="opp-label">Competitor gap</div>
+          <div class="opp-heat warm">Warm</div>
+        </div>
+        <div class="opp-body">
+          <div class="opp-title">Before/after blocked drain transformation</div>
+          <div class="opp-why">Your top competitor "Melbourne Plumbing Co" posted 4 before/after videos last month averaging 8,200 views each. You haven't posted this format yet — their audience is engaging heavily with this content type.</div>
+          <div class="opp-data">
+            <div><div class="opp-dv">8,200</div><div class="opp-dl">Avg views (competitor)</div></div>
+            <div><div class="opp-dv">4 posts</div><div class="opp-dl">Their output vs your 0</div></div>
+          </div>
+          <button class="opp-use-btn">Use this opportunity →</button>
+        </div>
+      </div>
+
+      <div class="sh a4"><div class="st">Competitor watch</div><div class="ss">14 tracked</div></div>
+
+      <div class="competitor-card a5" onclick="T('👁 Full competitor analysis — Melbourne Plumbing Co')">
+        <div class="comp-header">
+          <div class="comp-av">🔧</div>
+          <div>
+            <div class="comp-name">Melbourne Plumbing Co</div>
+            <div class="comp-handle">@melbplumbing · Instagram · Facebook</div>
+          </div>
+          <div class="comp-threat high">High</div>
+        </div>
+        <div class="comp-metrics">
+          <div><div class="comp-m-v">28.4K</div><div class="comp-m-l">Followers</div></div>
+          <div><div class="comp-m-v">3.1%</div><div class="comp-m-l">Eng. rate</div></div>
+          <div><div class="comp-m-v">+12%</div><div class="comp-m-l">Growth/mo</div></div>
+        </div>
+        <div class="comp-insight"><strong>This week:</strong> Posted a before/after blocked drain video that reached 11,200 people — their top post of the month. Before/after format is clearly working in this market.</div>
+      </div>
+
+      <div class="competitor-card a5" onclick="T('👁 Full competitor analysis — Drain Kings')">
+        <div class="comp-header">
+          <div class="comp-av">👑</div>
+          <div>
+            <div class="comp-name">Drain Kings Melbourne</div>
+            <div class="comp-handle">@drainkings · Instagram</div>
+          </div>
+          <div class="comp-threat med">Medium</div>
+        </div>
+        <div class="comp-metrics">
+          <div><div class="comp-m-v">11.2K</div><div class="comp-m-l">Followers</div></div>
+          <div><div class="comp-m-v">2.4%</div><div class="comp-m-l">Eng. rate</div></div>
+          <div><div class="comp-m-v">+4%</div><div class="comp-m-l">Growth/mo</div></div>
+        </div>
+        <div class="comp-insight">Running a "free drain check" promotion this month. <strong>Aquatap has a higher engagement rate (4.8%) and lower CPL ($29 vs est. $60)</strong> — you're outperforming them on efficiency.</div>
+      </div>
+
+    </div></div>
+  </div>
+
+  <div class="bnav">
+    <button class="nb on" onclick="setTab('dash')"><span class="nb-i">⚡</span><span class="nb-l" style="color:var(--y)">Platform</span></button>
+    <button class="nb off" onclick="setTab('clients')"><span class="nb-i">🏢</span><span class="nb-l">Clients</span></button>
+    <button class="nb off" onclick="setTab('reports')"><span class="nb-i">📋</span><span class="nb-l">Reports</span></button>
+    <button class="nb off" onclick="setTab('settings')"><span class="nb-i">⚙️</span><span class="nb-l">Settings</span></button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN: CLIENTS
+══════════════════════════════════════ -->
+<div class="screen" id="s-clients">
+  <div class="tbar">
+    <div class="logo-wrap"><div class="logo-box"><span class="logo-c">COATES</span></div><span class="logo-k">CORP<span class="logo-dot">.</span></span></div>
+    <button class="ib" onclick="T('➕ Add new client')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+  </div>
+  <div class="scrl"><div class="pb">
+    <div class="sh a1"><div class="st">All clients</div><div class="ss">4 active · 1 onboarding</div></div>
+
+    <div class="client-card sel a1" onclick="setTab('dash');T('📊 Viewing Aquatap Plumbing')">
+      <div class="cl-av">AP</div>
+      <div><div class="cl-nm">Aquatap Plumbing</div><div class="cl-sub">Trades · All 5 modules active · Apr report ready</div></div>
+      <div><div class="cl-score">77</div><div class="cl-sl">Health</div></div>
+    </div>
+    <div class="client-card a2" onclick="T('📊 Loading Meridian Legal...')">
+      <div class="cl-av" style="background:var(--blu)">ML</div>
+      <div><div class="cl-nm">Meridian Legal</div><div class="cl-sub">Professional services · ROI + Approvals active</div></div>
+      <div><div class="cl-score">83</div><div class="cl-sl">Health</div></div>
+    </div>
+    <div class="client-card a3" onclick="T('📊 Loading Bloom & Co...')">
+      <div class="cl-av" style="background:var(--grn)">BC</div>
+      <div><div class="cl-nm">Bloom &amp; Co Florists</div><div class="cl-sub">Retail · ROI + Social Proof + Brand active</div></div>
+      <div><div class="cl-score">61</div><div class="cl-sl">Health</div></div>
+    </div>
+    <div class="client-card a4" onclick="T('📊 Loading Vertex Fitness...')">
+      <div class="cl-av" style="background:var(--red)">VF</div>
+      <div><div class="cl-nm">Vertex Fitness</div><div class="cl-sub">Health &amp; wellness · All 5 modules active</div></div>
+      <div><div class="cl-score">71</div><div class="cl-sl">Health</div></div>
+    </div>
+    <div class="client-card a5" onclick="T('🔄 Onboarding: East Side Dental — connecting accounts...')">
+      <div class="cl-av" style="background:var(--txt3)">ED</div>
+      <div><div class="cl-nm">East Side Dental</div><div class="cl-sub">Healthcare · Onboarding — connecting accounts</div></div>
+      <div><div class="cl-score" style="color:var(--txt3)">—</div><div class="cl-sl">Pending</div></div>
+    </div>
+  </div></div>
+  <div class="bnav">
+    <button class="nb off" onclick="setTab('dash')"><span class="nb-i">⚡</span><span class="nb-l">Platform</span></button>
+    <button class="nb on" onclick="setTab('clients')"><span class="nb-i">🏢</span><span class="nb-l" style="color:var(--y)">Clients</span></button>
+    <button class="nb off" onclick="setTab('reports')"><span class="nb-i">📋</span><span class="nb-l">Reports</span></button>
+    <button class="nb off" onclick="setTab('settings')"><span class="nb-i">⚙️</span><span class="nb-l">Settings</span></button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN: REPORTS
+══════════════════════════════════════ -->
+<div class="screen" id="s-reports">
+  <div class="tbar">
+    <div class="logo-wrap"><div class="logo-box"><span class="logo-c">COATES</span></div><span class="logo-k">CORP<span class="logo-dot">.</span></span></div>
+    <button class="ib" onclick="T('📋 Generating new report...')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+  </div>
+  <div class="scrl"><div class="pb">
+    <div class="sh a1"><div class="st">Board-ready reports</div><div class="ss">Plain English. Shareable.</div></div>
+
+    <div class="rcard a1">
+      <div class="rcard-tag">Aquatap Plumbing</div>
+      <div class="rcard-month">April 2026 — Full Platform Report</div>
+      <div class="rcard-summary">Social influenced $84.2K estimated revenue and 47 new leads (+23% on March). 3 creative pieces approved, 1 brand issue caught before publishing. 7 video testimonials collected, 4 published. 5 content opportunities identified for May.</div>
+      <div class="rcard-stats">
+        <div><div class="rcard-sv">$84.2K</div><div class="rcard-sl">Est. revenue</div></div>
+        <div><div class="rcard-sv">47</div><div class="rcard-sl">Leads</div></div>
+        <div><div class="rcard-sv">77</div><div class="rcard-sl">Health</div></div>
+      </div>
+      <div class="rcard-foot">
+        <div class="rcard-date">Apr 30, 2026</div>
+        <button class="rcard-shr" onclick="T('🔗 Full platform report link copied — share with your board!')">Share report</button>
+      </div>
+    </div>
+
+    <div class="rcard a2">
+      <div class="rcard-tag">Aquatap Plumbing</div>
+      <div class="rcard-month">March 2026</div>
+      <div class="rcard-summary">Autumn maintenance campaign drove 36 new leads. Instagram engagement hit record 4.2%. 5 testimonials collected including 2 video reviews. Brand score 89% — one unapproved font caught by Brand Guardian.</div>
+      <div class="rcard-stats">
+        <div><div class="rcard-sv">$68.5K</div><div class="rcard-sl">Est. revenue</div></div>
+        <div><div class="rcard-sv">36</div><div class="rcard-sl">Leads</div></div>
+        <div><div class="rcard-sv">71</div><div class="rcard-sl">Health</div></div>
+      </div>
+      <div class="rcard-foot">
+        <div class="rcard-date">Mar 31, 2026</div>
+        <button class="rcard-shr" onclick="T('🔗 March report link copied!')">Share report</button>
+      </div>
+    </div>
+
+    <div class="rcard a3">
+      <div class="rcard-tag" style="background:var(--blu);color:white">Meridian Legal</div>
+      <div class="rcard-month">April 2026</div>
+      <div class="rcard-summary">LinkedIn drove 18 consultation enquiries — a record. 4 creatives approved this month with zero revision rounds. Content intelligence surfaced a gap in competitor coverage of family law FAQs — owned that topic all month.</div>
+      <div class="rcard-stats">
+        <div><div class="rcard-sv">18</div><div class="rcard-sl">Leads</div></div>
+        <div><div class="rcard-sv">83</div><div class="rcard-sl">Health</div></div>
+        <div><div class="rcard-sv">+31%</div><div class="rcard-sl">Reach</div></div>
+      </div>
+      <div class="rcard-foot">
+        <div class="rcard-date">Apr 30, 2026</div>
+        <button class="rcard-shr" onclick="T('🔗 Meridian report link copied!')">Share report</button>
+      </div>
+    </div>
+
+  </div></div>
+  <div class="bnav">
+    <button class="nb off" onclick="setTab('dash')"><span class="nb-i">⚡</span><span class="nb-l">Platform</span></button>
+    <button class="nb off" onclick="setTab('clients')"><span class="nb-i">🏢</span><span class="nb-l">Clients</span></button>
+    <button class="nb on" onclick="setTab('reports')"><span class="nb-i">📋</span><span class="nb-l" style="color:var(--y)">Reports</span></button>
+    <button class="nb off" onclick="setTab('settings')"><span class="nb-i">⚙️</span><span class="nb-l">Settings</span></button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN: SETTINGS
+══════════════════════════════════════ -->
+<div class="screen" id="s-settings">
+  <div class="tbar">
+    <div class="logo-wrap"><div class="logo-box"><span class="logo-c">COATES</span></div><span class="logo-k">CORP<span class="logo-dot">.</span></span></div>
+  </div>
+  <div class="scrl"><div class="pb">
+
+    <div style="padding:16px" class="a1">
+      <div style="font-family:var(--D);font-size:12px;font-weight:900;color:var(--y);letter-spacing:.1em;text-transform:uppercase;margin-bottom:11px">Agency</div>
+      <div style="background:var(--pan);border:1px solid var(--bdr);padding:12px;margin-bottom:8px;cursor:pointer" onclick="T('🏢 Coates Corp — Agency Pro account')">
+        <div style="font-family:var(--D);font-size:16px;font-weight:900;color:var(--txt)">Coates Corp</div>
+        <div style="font-size:12px;color:var(--txt3);margin-top:2px">Agency Pro · Unlimited clients · All 5 modules</div>
+        <div class="badge g" style="margin-top:8px">All modules active</div>
+      </div>
+    </div>
+
+    <div style="padding:0 16px 16px" class="a2">
+      <div style="font-family:var(--D);font-size:12px;font-weight:900;color:var(--y);letter-spacing:.1em;text-transform:uppercase;margin-bottom:11px">Active modules</div>
+      <div style="background:var(--pan);border:1px solid var(--bdr)">
+        <div style="padding:11px 13px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:10px;cursor:pointer" onclick="T('📊 ROI Module — active for all 4 clients')">
+          <span style="font-size:18px">📊</span><div style="flex:1"><div style="font-size:14px;color:var(--txt);font-weight:500">Gap 3 — ROI Intelligence</div><div style="font-size:11px;color:var(--txt3)">Active · 4 clients</div></div><div class="badge g">On</div>
+        </div>
+        <div style="padding:11px 13px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:10px;cursor:pointer" onclick="T('✅ Creative Approvals — active for 3 clients')">
+          <span style="font-size:18px">✅</span><div style="flex:1"><div style="font-size:14px;color:var(--txt);font-weight:500">Gap 1 — Creative Approvals</div><div style="font-size:11px;color:var(--txt3)">Active · 3 clients</div></div><div class="badge g">On</div>
+        </div>
+        <div style="padding:11px 13px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:10px;cursor:pointer" onclick="T('⭐ Social Proof — active for 3 clients')">
+          <span style="font-size:18px">⭐</span><div style="flex:1"><div style="font-size:14px;color:var(--txt);font-weight:500">Gap 2 — Social Proof Hub</div><div style="font-size:11px;color:var(--txt3)">Active · 3 clients</div></div><div class="badge g">On</div>
+        </div>
+        <div style="padding:11px 13px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:10px;cursor:pointer" onclick="T('🛡 Brand Guardian — active for all 4 clients')">
+          <span style="font-size:18px">🛡</span><div style="flex:1"><div style="font-size:14px;color:var(--txt);font-weight:500">Gap 4 — Brand Guardian</div><div style="font-size:11px;color:var(--txt3)">Active · 4 clients</div></div><div class="badge g">On</div>
+        </div>
+        <div style="padding:11px 13px;display:flex;align-items:center;gap:10px;cursor:pointer" onclick="T('🧠 Content Intelligence — active for 4 clients')">
+          <span style="font-size:18px">🧠</span><div style="flex:1"><div style="font-size:14px;color:var(--txt);font-weight:500">Gap 5 — Content Intelligence</div><div style="font-size:11px;color:var(--txt3)">Active · 4 clients</div></div><div class="badge g">On</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="padding:0 16px 16px" class="a3">
+      <div style="font-family:var(--D);font-size:12px;font-weight:900;color:var(--y);letter-spacing:.1em;text-transform:uppercase;margin-bottom:11px">Connected platforms</div>
+      <div style="background:var(--pan);border:1px solid var(--bdr)">
+        <div style="padding:11px 13px;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;cursor:pointer;align-items:center" onclick="T('✅ Google Analytics 4 — connected')"><span style="font-size:14px;color:var(--txt)">📈 Google Analytics 4</span><div class="badge g">Connected</div></div>
+        <div style="padding:11px 13px;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;cursor:pointer;align-items:center" onclick="T('✅ Meta Business Suite — connected')"><span style="font-size:14px;color:var(--txt)">👥 Meta Business Suite</span><div class="badge g">Connected</div></div>
+        <div style="padding:11px 13px;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;cursor:pointer;align-items:center" onclick="T('✅ Google Business Profile — connected')"><span style="font-size:14px;color:var(--txt)">🔍 Google Business Profile</span><div class="badge g">Connected</div></div>
+        <div style="padding:11px 13px;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;cursor:pointer;align-items:center" onclick="T('⚙️ Connect your CRM to track full pipeline')"><span style="font-size:14px;color:var(--txt)">🔗 CRM Integration</span><div class="badge y">Connect</div></div>
+        <div style="padding:11px 13px;display:flex;justify-content:space-between;cursor:pointer;align-items:center" onclick="T('✅ Slack notifications — connected')"><span style="font-size:14px;color:var(--txt)">💬 Slack notifications</span><div class="badge g">Connected</div></div>
+      </div>
+    </div>
+
+  </div></div>
+  <div class="bnav">
+    <button class="nb off" onclick="setTab('dash')"><span class="nb-i">⚡</span><span class="nb-l">Platform</span></button>
+    <button class="nb off" onclick="setTab('clients')"><span class="nb-i">🏢</span><span class="nb-l">Clients</span></button>
+    <button class="nb off" onclick="setTab('reports')"><span class="nb-i">📋</span><span class="nb-l">Reports</span></button>
+    <button class="nb on" onclick="setTab('settings')"><span class="nb-i">⚙️</span><span class="nb-l" style="color:var(--y)">Settings</span></button>
+  </div>
+</div>
+
+<div id="toast"></div>
+</div>
+
+<script>
+// Clock
+function tick(){const n=new Date(),h=n.getHours(),m=n.getMinutes();document.getElementById('clk').textContent=h+':'+(m<10?'0'+m:m)}
+tick();setInterval(tick,15000);
+
+// Screen nav
+const SCREENS={dash:'s-dash',clients:'s-clients',reports:'s-reports',settings:'s-settings'};
+function setTab(t){
+  Object.values(SCREENS).forEach(id=>{
+    const el=document.getElementById(id);
+    el.classList.toggle('active',id===SCREENS[t]);
+    if(id===SCREENS[t]){const s=el.querySelector('.scrl');if(s)s.scrollTop=0}
+  });
+}
+
+// Module tabs (within dashboard)
+const MODS=['roi','approvals','proof','brand','intel'];
+function switchMod(mod,btn){
+  MODS.forEach(m=>{
+    const p=document.getElementById('mod-'+m);
+    if(p){p.classList.toggle('active',m===mod)}
+  });
+  document.querySelectorAll('.mod-tab').forEach(t=>{
+    t.classList.remove('on');t.classList.add('off');
+  });
+  if(btn){btn.classList.remove('off');btn.classList.add('on')}
+}
+
+// Toast
+let tt;
+function T(m){
+  const el=document.getElementById('toast');
+  el.textContent=m;el.classList.add('show');
+  clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),2900);
+}
+
+// Animate benchmark bars
+setTimeout(()=>{
+  document.querySelectorAll('.bench-fill,.proof-bar-fill,.ch-barf').forEach(el=>{
+    const w=el.style.width;el.style.width='0%';
+    setTimeout(()=>el.style.width=w,200);
+  });
+},400);
+</script>
+</body>
+</html>
